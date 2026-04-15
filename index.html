@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Châu🔐</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(180deg,#2c1f3f,#0f0c1a);
+  color:white;
+  overflow:hidden;
+}
+
+.player{
+  width:100%;
+  max-width:380px;
+  padding:20px;
+  border-radius:20px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(0,0,0,0.4));
+  backdrop-filter:blur(20px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.6);
+}
+
+.cover{
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:20px;
+  position:relative;
+}
+
+.cover img{
+  width:100%;height:100%;object-fit:cover;
+}
+
+.cover::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to bottom,transparent,rgba(0,0,0,0.6));
+}
+
+.song-info{
+  text-align:left;
+  margin-bottom:15px;
+}
+
+.song-title{
+  font-size:18px;
+  font-weight:600;
+}
+
+.artist{
+  font-size:14px;
+  opacity:0.7;
+}
+
+.progress-container{
+  margin:15px 0;
+}
+
+.progress{
+  width:100%;
+  height:4px;
+  background:rgba(255,255,255,0.2);
+  border-radius:5px;
+  position:relative;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:white;
+  border-radius:5px;
+}
+
+.time{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  opacity:0.7;
+  margin-top:5px;
+}
+
+.controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:15px;
+}
+
+.controls button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:20px;
+  cursor:pointer;
+  opacity:0.8;
+  transition:0.2s;
+}
+
+.controls button:hover{
+  opacity:1;
+  transform:scale(1.1);
+}
+
+.play{
+  width:60px;height:60px;
+  border-radius:50%;
+  background:white;
+  color:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:24px;
+  box-shadow:0 10px 25px rgba(255,255,255,0.3);
+}
+
+.visualizer{
+  display:flex;
+  justify-content:center;
+  gap:3px;
+  margin-top:15px;
+}
+
+.bar{
+  width:3px;
+  height:10px;
+  background:white;
+  border-radius:10px;
+  animation:wave 1s infinite ease-in-out;
+}
+
+.bar:nth-child(2){animation-delay:0.2s}
+.bar:nth-child(3){animation-delay:0.4s}
+.bar:nth-child(4){animation-delay:0.6s}
+.bar:nth-child(5){animation-delay:0.8s}
+
+@keyframes wave{
+  0%,100%{height:10px}
+  50%{height:25px}
+}
+
+@media(max-width:500px){
+  .player{border-radius:0;height:100vh;display:flex;flex-direction:column;justify-content:center}
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+.player{position:relative;z-index:2}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="player">
+
+  <div class="cover">
+    <img src="1.png">
+  </div>
+
+  <div class="song-info">
+    <div class="song-title">cảm ơn Châu vì đã yêu Thanh 🌷</div>
+    <div class="artist">❤️</div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="time">
+      <span id="current">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button>🔀</button>
+    <button onclick="prev()">⏮</button>
+    <div class="play" onclick="togglePlay()" id="playBtn">▶</div>
+    <button onclick="next()">⏭</button>
+    <button>🔁</button>
+  </div>
+
+  <div class="visualizer">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div>
+  </div>
+
+  <audio id="audio" src="1.mp3"></audio>
+
+</div>
+
+<script>
+const audio=document.getElementById('audio');
+const playBtn=document.getElementById('playBtn');
+const progressBar=document.getElementById('progressBar');
+const current=document.getElementById('current');
+const duration=document.getElementById('duration');
+
+function formatTime(t){
+  const m=Math.floor(t/60);
+  const s=Math.floor(t%60);
+  return m+":"+(s<10?"0"+s:s);
+}
+
+function togglePlay(){
+  if(audio.paused){
+    audio.play();
+    playBtn.innerText='⏸';
+  }else{
+    audio.pause();
+    playBtn.innerText='▶';
+  }
+}
+
+audio.addEventListener('loadedmetadata',()=>{
+  duration.innerText=formatTime(audio.duration);
+});
+
+audio.addEventListener('timeupdate',()=>{
+  progressBar.style.width=(audio.currentTime/audio.duration)*100+'%';
+  current.innerText=formatTime(audio.currentTime);
+});
+
+function prev(){audio.currentTime=0}
+function next(){audio.currentTime=audio.duration}
+
+
+// 🌌 Star twinkle background
+const canvas=document.getElementById('stars');
+const ctx=canvas.getContext('2d');
+
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener('resize',resize);
+
+let stars=[];
+for(let i=0;i<150;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*1.5,
+    o:Math.random()
+  });
+}
+
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  stars.forEach(s=>{
+    s.o += (Math.random()-0.5)*0.05;
+    if(s.o<0) s.o=0;
+    if(s.o>1) s.o=1;
+
+    ctx.globalAlpha=s.o;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle='white';
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawStars);
+}
+
+drawStars();
+
+</script>
+
+</body>
+</html>
